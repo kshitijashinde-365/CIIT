@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Lessons | CIIT Teacher Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:#f7f9fc;color:#172033}
+a{text-decoration:none;color:inherit}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:#fff;border-right:1px solid #e5e7eb;padding:22px 14px}
+.brand{font-size:21px;font-weight:800;padding:4px 12px 30px}.brand span{color:#2563eb}
+.label{font-size:10px;color:#94a3b8;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:0 13px 8px}
+.nav{display:flex;flex-direction:column;gap:4px}.nav a{padding:11px 13px;border-radius:9px;font-size:14px;font-weight:600;color:#475569}.nav a:hover,.nav a.active{background:#eff6ff;color:#2563eb}
+.main{margin-left:240px;min-height:100vh}.topbar{height:70px;background:#fff;border-bottom:1px solid #e5e7eb;padding:0 30px;display:flex;align-items:center;justify-content:space-between}.topbar h2{font-size:18px}.user{font-size:13px;color:#475569}
+.content{padding:30px;max-width:1400px;margin:auto}
+h1{font-size:28px;margin-bottom:6px}.sub{color:#64748b;font-size:13px;margin-bottom:24px}
+.alert{padding:12px 15px;border-radius:9px;margin-bottom:18px;font-size:13px}.success{background:#dcfce7;color:#166534}.error{background:#fee2e2;color:#991b1b}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-bottom:18px}
+.filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.field label{display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:7px}.field select,.field input,.field textarea{width:100%;border:1px solid #dbe2ea;border-radius:8px;padding:11px;font:inherit;font-size:13px;background:#fff}.field textarea{min-height:80px;resize:vertical}
+.btn{border:0;border-radius:8px;padding:11px 17px;font-weight:800;font-size:12px;cursor:pointer}.primary{background:#2563eb;color:#fff}.secondary{background:#eef2ff;color:#2563eb}.danger{background:#fee2e2;color:#dc2626}
+.lesson{border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin-top:12px}.lesson-head{display:flex;justify-content:space-between;gap:15px}.lesson h3{font-size:16px}.meta{font-size:11px;color:#64748b;margin-top:5px}.lesson p{font-size:12px;color:#64748b;line-height:1.6;margin-top:10px}.actions{display:flex;gap:8px;margin-top:14px}.edit-box{display:none;margin-top:15px;padding-top:15px;border-top:1px solid #e5e7eb}.edit-box.open{display:block}.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.edit-grid .full{grid-column:1/-1}
+.empty{text-align:center;padding:45px;color:#64748b;border:1px dashed #cbd5e1;border-radius:12px}
+.add-lesson-panel{display:none;margin-top:18px;padding:20px;border:1px solid #dbe2ea;border-radius:12px;background:#f8fafc}
+.add-lesson-panel.open{display:block}
+.add-lesson-panel-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:18px}
+.add-lesson-panel-header h3{font-size:17px;margin-bottom:5px}
+.add-lesson-panel-header p{font-size:12px;color:#64748b}
+.close-add-btn{border:0;background:#e2e8f0;color:#334155;width:34px;height:34px;border-radius:8px;font-size:22px;line-height:1;cursor:pointer}
+.close-add-btn:hover{background:#cbd5e1}
+
+@media(max-width:800px){.sidebar{width:70px}.brand{font-size:0}.label{display:none}.nav a{font-size:0;text-align:center}.nav a:first-letter{font-size:18px}.main{margin-left:70px}.filters,.edit-grid{grid-template-columns:1fr}.content{padding:18px}.lesson-head{display:block}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand">CIIT <span>Teacher</span></div>
+
+    <div class="label">Management</div>
+
+    <nav class="nav">
+        <a href="{{ url_for('teacher.dashboard') }}">
+            🏠 Dashboard
+        </a>
+
+        <a href="{{ url_for('teacher.courses_subjects') }}">
+            📚 Courses & Subjects
+        </a>
+
+        <a href="{{ url_for('teacher.lessons') }}" class="active">
+            📖 Lessons
+        </a>
+    </nav>
+
+    <div class="label" style="margin-top:24px">Account</div>
+
+    <nav class="nav">
+        <a href="#">👤 Profile</a>
+
+        <a href="{{ url_for('auth.logout') }}" style="color:#dc2626">
+            ↪ Logout
+        </a>
+    </nav>
+</aside>
+
+<div class="main">
+<header class="topbar">
+    <h2>Teacher Portal</h2>
+    <div class="user">👤 {{ user.get("full_name", "Teacher") }}</div>
+</header>
+
+<main class="content">
+    <h1>Manage Lessons</h1>
+    <p class="sub">Create and manage the lessons that students see in their course curriculum.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <form method="GET" action="{{ url_for('teacher.lessons') }}" class="filters">
+            <div class="field">
+                <label>COURSE</label>
+                <select name="course_id" onchange="this.form.subject_id.value=''; this.form.submit()">
+                    <option value="">Select course</option>
+                    {% for course in courses %}
+                        <option value="{{ course.id }}" {% if selected_course_id == course.id %}selected{% endif %}>
+                            {{ course.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>SUBJECT</label>
+                <select name="subject_id" onchange="this.form.submit()">
+                    <option value="">Select subject</option>
+                    {% for subject in subjects %}
+                        <option value="{{ subject.id }}" {% if selected_subject_id == subject.id %}selected{% endif %}>
+                            {{ subject.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button class="btn secondary" type="submit">Load Lessons</button>
+        </form>
+    </div>
+
+
+    {% if selected_course %}
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px">
+            <div>
+                <h2 style="font-size:18px;margin-bottom:5px">Manage Subjects</h2>
+                <p class="sub" style="margin-bottom:0">Add subjects/modules under {{ selected_course.name }}.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('teacher.add_subject') }}">
+            <input type="hidden" name="course_id" value="{{ selected_course_id }}">
+
+            <div class="edit-grid">
+                <div class="field">
+                    <label>SUBJECT NAME *</label>
+                    <input name="name" required placeholder="e.g. Excel">
+                </div>
+                <div class="field">
+                    <label>DESCRIPTION</label>
+                    <input name="description" placeholder="e.g. Advanced Excel for Data Analytics">
+                </div>
+            </div>
+
+            <button class="btn primary" style="margin-top:15px" type="submit">+ Add Subject</button>
+        </form>
+
+        {% if subjects %}
+        <div style="margin-top:20px;border-top:1px solid #e5e7eb;padding-top:16px">
+            <div style="font-size:11px;font-weight:800;color:#475569;margin-bottom:12px">
+                CURRENT SUBJECTS
+            </div>
+
+            {% for subject in subjects %}
+            <div style="
+                border:1px solid #e5e7eb;
+                border-radius:10px;
+                padding:12px;
+                margin-bottom:10px;
+            ">
+                <div style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    gap:12px;
+                ">
+                    <a
+                        href="{{ url_for('teacher.lessons', course_id=selected_course_id, subject_id=subject.id) }}"
+                        style="font-weight:800;color:#172033"
+                    >
+                        📚 {{ subject.name }}
+                    </a>
+
+                    <div style="display:flex;gap:7px;flex-wrap:wrap">
+                        <button
+                            type="button"
+                            class="btn secondary"
+                            onclick="toggleEditSubject('subject-edit-{{ subject.id }}')"
+                        >
+                            ✏ Edit
+                        </button>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('teacher.delete_subject', subject_id=subject.id) }}"
+                            onsubmit="return confirm('Delete this subject? Lessons under this subject may also be affected. Continue?');"
+                        >
+                            <input
+                                type="hidden"
+                                name="course_id"
+                                value="{{ selected_course_id }}"
+                            >
+                            <button class="btn danger" type="submit">
+                                🗑 Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                {% if subject.description %}
+                <div class="meta">
+                    {{ subject.description }}
+                </div>
+                {% endif %}
+
+                <div
+                    class="edit-box"
+                    id="subject-edit-{{ subject.id }}"
+                >
+                    <form
+                        method="POST"
+                        action="{{ url_for('teacher.edit_subject', subject_id=subject.id) }}"
+                    >
+                        <input
+                            type="hidden"
+                            name="course_id"
+                            value="{{ selected_course_id }}"
+                        >
+
+                        <div class="edit-grid">
+                            <div class="field">
+                                <label>SUBJECT NAME *</label>
+                                <input
+                                    name="name"
+                                    required
+                                    value="{{ subject.name }}"
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label>DESCRIPTION</label>
+                                <input
+                                    name="description"
+                                    value="{{ subject.description or '' }}"
+                                >
+                            </div>
+                        </div>
+
+                        <button
+                            class="btn primary"
+                            style="margin-top:12px"
+                            type="submit"
+                        >
+                            Save Subject
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if selected_subject %}
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px">
+                <div>
+                    <h2 style="font-size:18px">{{ selected_subject.name }} Lessons</h2>
+                    <p class="sub" style="margin:5px 0 0">Manage lessons for this subject.</p>
+                </div>
+                <button class="btn primary" type="button" id="toggleAddLessonBtn" onclick="toggleAddLessonForm()">
+                    + Add Lesson
+                </button>
+            </div>
+
+            <div id="addLessonForm" class="add-lesson-panel">
+                <div class="add-lesson-panel-header">
+                    <div>
+                        <h3>Add lesson to {{ selected_subject.name }}</h3>
+                        <p>The new lesson will immediately be available in the student curriculum.</p>
+                    </div>
+                    <button class="close-add-btn" type="button" onclick="toggleAddLessonForm(false)" aria-label="Close">
+                        ×
+                    </button>
+                </div>
+
+                <form method="POST" action="{{ url_for('teacher.add_lesson') }}">
+                    <input type="hidden" name="course_id" value="{{ selected_course_id }}">
+                    <input type="hidden" name="subject_id" value="{{ selected_subject_id }}">
+
+                    <div class="edit-grid">
+                        <div class="field full">
+                            <label>LESSON TITLE *</label>
+                            <input name="title" required placeholder="e.g. Excel Charts">
+                        </div>
+
+                        <div class="field full">
+                            <label>DESCRIPTION</label>
+                            <textarea name="description" placeholder="What will students learn?"></textarea>
+                        </div>
+
+                        <div class="field">
+                            <label>LESSON NUMBER</label>
+                            <input type="number" name="lesson_number" min="1" placeholder="Auto">
+                        </div>
+
+                        <div class="field">
+                            <label>DURATION (MINUTES)</label>
+                            <input type="number" name="duration_minutes" min="1" placeholder="60">
+                        </div>
+
+                        <div class="field">
+                            <label>VIDEO URL</label>
+                            <input name="video_url" placeholder="YouTube or video URL">
+                        </div>
+
+                        <div class="field">
+                            <label>NOTES / PDF URL</label>
+                            <input name="notes_url" placeholder="PDF or notes URL">
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:10px;margin-top:15px">
+                        <button class="btn primary" type="submit">+ Add Lesson</button>
+                        <button class="btn secondary" type="button" onclick="toggleAddLessonForm(false)">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            {% if lessons %}
+                {% for lesson in lessons %}
+                <div class="lesson">
+                    <div class="lesson-head">
+                        <div>
+                            <h3>{{ lesson.lesson_number or loop.index }}. {{ lesson.title }}</h3>
+                            <div class="meta">
+                                {{ lesson.duration_minutes or "—" }} min
+                                {% if lesson.video_url %} · 🎥 Video{% endif %}
+                                {% if lesson.notes_url %} · 📄 Notes{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if lesson.description %}
+                        <p>{{ lesson.description }}</p>
+                    {% endif %}
+
+                    <div class="actions">
+                        <button class="btn secondary" type="button" onclick="toggleEdit('edit-{{ lesson.id }}')">✏ Edit</button>
+                        <form method="POST" action="{{ url_for('teacher.delete_lesson', lesson_id=lesson.id) }}" onsubmit="return confirm('Delete this lesson?');">
+                            <input type="hidden" name="course_id" value="{{ selected_course_id }}">
+                            <input type="hidden" name="subject_id" value="{{ selected_subject_id }}">
+                            <button class="btn danger" type="submit">🗑 Delete</button>
+                        </form>
+                    </div>
+
+                    <div class="edit-box" id="edit-{{ lesson.id }}">
+                        <form method="POST" action="{{ url_for('teacher.edit_lesson', lesson_id=lesson.id) }}">
+                            <input type="hidden" name="course_id" value="{{ selected_course_id }}">
+                            <input type="hidden" name="subject_id" value="{{ selected_subject_id }}">
+
+                            <div class="edit-grid">
+                                <div class="field full">
+                                    <label>LESSON TITLE *</label>
+                                    <input name="title" required value="{{ lesson.title }}">
+                                </div>
+                                <div class="field full">
+                                    <label>DESCRIPTION</label>
+                                    <textarea name="description">{{ lesson.description or "" }}</textarea>
+                                </div>
+                                <div class="field">
+                                    <label>LESSON NUMBER</label>
+                                    <input type="number" name="lesson_number" min="1" value="{{ lesson.lesson_number or '' }}">
+                                </div>
+                                <div class="field">
+                                    <label>DURATION (MINUTES)</label>
+                                    <input type="number" name="duration_minutes" min="1" value="{{ lesson.duration_minutes or '' }}">
+                                </div>
+                                <div class="field">
+                                    <label>VIDEO URL</label>
+                                    <input name="video_url" value="{{ lesson.video_url or '' }}">
+                                </div>
+                                <div class="field">
+                                    <label>NOTES / PDF URL</label>
+                                    <input name="notes_url" value="{{ lesson.notes_url or '' }}">
+                                </div>
+                            </div>
+
+                            <button class="btn primary" style="margin-top:15px" type="submit">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty" style="margin-top:15px">
+                    No lessons have been added to this subject yet.
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</main>
+</div>
+
+<script>
+function toggleEdit(id){
+    const box = document.getElementById(id);
+    if(box) box.classList.toggle('open');
+}
+
+function toggleEditSubject(id){
+    const box = document.getElementById(id);
+    if(box) box.classList.toggle('open');
+}
+</script>
+<script>
+function toggleAddLessonForm(forceState) {
+    const panel = document.getElementById("addLessonForm");
+    const button = document.getElementById("toggleAddLessonBtn");
+    if (!panel || !button) return;
+    const shouldOpen = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+    panel.classList.toggle("open", shouldOpen);
+    button.textContent = shouldOpen ? "− Close Add Lesson" : "+ Add Lesson";
+    if (shouldOpen) {
+        const firstInput = panel.querySelector('input[name="title"]');
+        if (firstInput) setTimeout(() => firstInput.focus(), 50);
+    }
+}
+</script>
+</body>
+</html>

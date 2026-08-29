@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | {{ course.name }}</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #10203d;
+        }
+
+        .page {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 0 22px;
+        }
+
+        .back {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(15,23,42,.06);
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 32px;
+        }
+
+        .course {
+            color: #64748b;
+            margin-bottom: 28px;
+        }
+
+        .summary {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 16px 18px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .row:last-child {
+            border-bottom: 0;
+        }
+
+        .total {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .amount {
+            color: #2563eb;
+        }
+
+        .notice {
+            padding: 16px;
+            border-radius: 12px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .payment-button {
+            width: 100%;
+            border: 0;
+            border-radius: 10px;
+            padding: 15px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .payment-button:hover {
+            background: #1d4ed8;
+        }
+
+        .secure {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <a
+        class="back"
+        href="{{ url_for('student.course', course_id=course.id) }}"
+    >
+        ← Back to Course
+    </a>
+
+    <div class="card">
+
+        <h1>Payment</h1>
+
+        <div class="course">
+            {{ course.name }}
+        </div>
+
+        <div class="summary">
+
+            <div class="row">
+                <span>Course</span>
+                <strong>{{ course.name }}</strong>
+            </div>
+
+            <div class="row">
+                <span>Payment ID</span>
+                <strong>#{{ payment.id }}</strong>
+            </div>
+
+            <div class="row total">
+                <span>Total</span>
+                <span class="amount">
+                    ₹{{ "%.2f"|format(amount|float) }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="notice">
+            <strong>Payment gateway not connected yet.</strong><br>
+            This payment request has been created as
+            <strong>pending</strong>. No enrollment has been created.
+        </div>
+
+        <!--
+            IMPORTANT:
+            Do not mark the payment as paid here.
+            The next step will connect the real payment gateway
+            and verify its response before creating enrollment.
+        -->
+        <form
+            method="POST"
+            action="{{ url_for(
+                'student.mock_payment_success',
+                payment_id=payment.id
+            ) }}"
+        >
+            <button
+                type="submit"
+                class="payment-button"
+            >
+                💳 Complete Test Payment
+            </button>
+        </form>
+
+        <div class="secure">
+            🧪 Temporary test payment — no real money is charged.
+            <br>
+            Enrollment is created only after this test payment succeeds.
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

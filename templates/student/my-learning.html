@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Learning | CIIT Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #10203a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 270px;
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            padding: 28px 20px;
+            position: fixed;
+            inset: 0 auto 0 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #0f1f3a;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 10px 42px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: #315fe9;
+            color: white;
+            font-size: 22px;
+        }
+
+        .brand span {
+            color: #2563eb;
+        }
+
+        .menu-label {
+            margin: 0 12px 12px;
+            color: #8b9ab2;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 28px;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 11px;
+            text-decoration: none;
+            color: #475569;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #eef5ff;
+            color: #2563eb;
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+        }
+
+        .logout {
+            color: #dc2626 !important;
+        }
+
+        .main {
+            margin-left: 270px;
+            width: calc(100% - 270px);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 34px;
+        }
+
+        .search {
+            width: 340px;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1px solid #dbe3ef;
+            border-radius: 11px;
+            color: #94a3b8;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #2563eb;
+            color: white;
+            font-weight: 800;
+        }
+
+        .profile strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .profile small {
+            color: #94a3b8;
+        }
+
+        .content {
+            max-width: 1400px;
+            margin: auto;
+            padding: 34px;
+        }
+
+        .back {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .header {
+            margin: 25px 0 28px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-size: 34px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .course-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 17px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        }
+
+        .course-cover {
+            height: 150px;
+            background: linear-gradient(135deg, #dbeafe, #eef4ff);
+            display: grid;
+            place-items: center;
+        }
+
+        .course-symbol {
+            font-size: 58px;
+        }
+
+        .course-body {
+            padding: 22px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 7px;
+            background: #ecfdf5;
+            color: #15803d;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .course-body h2 {
+            margin: 12px 0 8px;
+            font-size: 22px;
+        }
+
+        .description {
+            color: #64748b;
+            line-height: 1.55;
+            min-height: 48px;
+        }
+
+        .meta {
+            display: flex;
+            gap: 16px;
+            margin: 16px 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            height: 9px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 11px;
+            text-align: center;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 17px;
+        }
+
+        .stat span {
+            display: block;
+            margin-top: 4px;
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #eef4ff;
+            color: #2563eb;
+        }
+
+        .empty {
+            background: white;
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 75px 25px;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 52px;
+            margin-bottom: 14px;
+        }
+
+        .empty h2 {
+            margin: 0 0 8px;
+        }
+
+        .empty p {
+            color: #64748b;
+            margin: 0 0 20px;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 220px;
+            }
+
+            .main {
+                margin-left: 220px;
+                width: calc(100% - 220px);
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .search {
+                width: 220px;
+            }
+
+            .content {
+                padding: 24px 18px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .topbar {
+                height: auto;
+                padding: 15px;
+                gap: 12px;
+            }
+
+            .search {
+                width: 100%;
+            }
+
+            .profile {
+                display: none;
+            }
+
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('student.dashboard') }}" class="brand">
+            <div class="brand-icon">&lt;/&gt;</div>
+            <div>CIIT <span>Portal</span></div>
+        </a>
+
+        <div class="menu-label">Learning</div>
+
+        <nav class="nav">
+            <a href="{{ url_for('student.dashboard') }}">
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('student.my_learning') }}" class="active">
+                <span class="nav-icon">📚</span>
+                <span>My Learning</span>
+            </a>
+
+            <a href="{{ url_for('student.courses') }}">
+                <span class="nav-icon">📖</span>
+                <span>Courses</span>
+            </a>
+
+            <a href="#">
+                <span class="nav-icon">📅</span>
+                <span>Calendar</span>
+            </a>
+        </nav>
+
+        <div class="menu-label">Activities</div>
+
+        <nav class="nav">
+            <a href="#">
+                <span class="nav-icon">✓</span>
+                <span>Assignments</span>
+            </a>
+
+            <a href="#">
+                <span class="nav-icon">📝</span>
+                <span>Tests & Results</span>
+            </a>
+
+            <a href="#">
+                <span class="nav-icon">📊</span>
+                <span>Progress</span>
+            </a>
+
+            <a href="#">
+                <span class="nav-icon">🏆</span>
+                <span>Certificates</span>
+            </a>
+        </nav>
+
+        <nav class="nav">
+            <a href="#">
+                <span class="nav-icon">⚙</span>
+                <span>Profile</span>
+            </a>
+
+            <a href="/logout" class="logout">
+                <span class="nav-icon">↪</span>
+                <span>Logout</span>
+            </a>
+        </nav>
+
+    </aside>
+
+
+    <div class="main">
+
+        <header class="topbar">
+
+            <div class="search">
+                ⌕ &nbsp; Search courses, lessons...
+            </div>
+
+            <div class="profile">
+
+                <div class="avatar">
+                    {{ user.get("full_name", "S")[0] | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ user.get("full_name", "Student") }}</strong>
+                    <small>Student</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <main class="content">
+
+            <a
+                class="back"
+                href="{{ url_for('student.dashboard') }}"
+            >
+                ← Back to Dashboard
+            </a>
+
+            <div class="header">
+                <h1>My Learning</h1>
+                <p>
+                    Continue learning from the courses you are already enrolled in.
+                </p>
+            </div>
+
+
+            {% if courses %}
+
+                <div class="course-grid">
+
+                    {% for course in courses %}
+
+                        <article class="course-card">
+
+                            <div class="course-cover">
+                                <div class="course-symbol">
+                                    {% if 'data' in course.name|lower %}
+                                        📊
+                                    {% elif 'python' in course.name|lower %}
+                                        🐍
+                                    {% elif 'ai' in course.name|lower %}
+                                        🤖
+                                    {% elif 'power' in course.name|lower %}
+                                        📈
+                                    {% elif 'sql' in course.name|lower %}
+                                        🗄️
+                                    {% else %}
+                                        📚
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="course-body">
+
+                                <span class="badge">
+                                    ENROLLED
+                                </span>
+
+                                <h2>
+                                    {{ course.name }}
+                                </h2>
+
+                                <p class="description">
+                                    {{ course.short_description
+                                       or course.description
+                                       or "Continue learning with CIIT." }}
+                                </p>
+
+                                <div class="meta">
+
+                                    {% if course.duration %}
+                                        <span>⏱ {{ course.duration }}</span>
+                                    {% endif %}
+
+                                    {% if course.level %}
+                                        <span>🎯 {{ course.level }}</span>
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="progress-header">
+                                    <span>Course Progress</span>
+                                    <span>
+                                        {{ course.progress|round(0)|int }}%
+                                    </span>
+                                </div>
+
+                                <div class="progress-bar">
+                                    <div
+                                        class="progress-fill"
+                                        style="width: {{ [course.progress, 100]|min }}%;"
+                                    ></div>
+                                </div>
+
+                                <div class="stats">
+
+                                    <div class="stat">
+                                        <strong>
+                                            {{ course.lessons_completed }}
+                                        </strong>
+                                        <span>Lessons Completed</span>
+                                    </div>
+
+                                    <div class="stat">
+                                        <strong>
+                                            {{ course.total_lessons }}
+                                        </strong>
+                                        <span>Total Lessons</span>
+                                    </div>
+
+                                    <div class="stat">
+                                        <strong>
+                                            {% if course.average_score %}
+                                                {{ course.average_score|round(0)|int }}%
+                                            {% else %}
+                                                --
+                                            {% endif %}
+                                        </strong>
+                                        <span>Average Score</span>
+                                    </div>
+
+                                </div>
+
+                                <div class="actions">
+
+                                    <a
+                                        href="{{ url_for('student.course', course_id=course.id) }}"
+                                        class="btn btn-primary"
+                                    >
+                                        Continue Learning →
+                                    </a>
+
+                                    {% if course.current_lesson %}
+                                        <a
+                                            href="{{ url_for('student.lesson', lesson_id=course.current_lesson.id) }}"
+                                            class="btn btn-secondary"
+                                        >
+                                            Current Lesson
+                                        </a>
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+
+                    <div class="empty-icon">📚</div>
+
+                    <h2>No Courses Yet</h2>
+
+                    <p>
+                        You have not enrolled in any CIIT course yet.
+                        Explore available courses to start learning.
+                    </p>
+
+                    <a
+                        href="{{ url_for('student.courses') }}"
+                        class="btn btn-primary"
+                    >
+                        Explore Courses →
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

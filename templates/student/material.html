@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ subject.name }} | Study Materials</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #10203d;
+        }
+
+        .page {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 35px 24px 60px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 22px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .hero {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 28px rgba(15, 23, 42, .05);
+        }
+
+        .course {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .description {
+            margin: 10px 0 0;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .material {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 6px 22px rgba(15, 23, 42, .04);
+        }
+
+        .material-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #eff6ff;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .material h3 {
+            margin: 0 0 8px;
+            font-size: 19px;
+        }
+
+        .material p {
+            color: #64748b;
+            line-height: 1.55;
+            min-height: 44px;
+        }
+
+        .type {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .open {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 10px 16px;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .empty {
+            background: #fff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 45px 25px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media (max-width: 750px) {
+            .materials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <a
+        class="back"
+        href="{{ url_for(
+            'student.course',
+            course_id=course.id
+        ) }}"
+    >
+        ← Back to Course
+    </a>
+
+    <section class="hero">
+
+        <div class="course">
+            {{ course.name }}
+        </div>
+
+        <h1>📚 {{ subject.name }}</h1>
+
+        <p class="description">
+            {{ subject.description or
+               "Study notes and learning resources for this subject." }}
+        </p>
+
+    </section>
+
+
+    {% if materials %}
+
+        <div class="materials-grid">
+
+            {% for material in materials %}
+
+                <article class="material">
+
+                    <div class="material-icon">
+                        {% if material.material_type == "pdf" %}
+                            📕
+                        {% elif material.material_type == "video" %}
+                            🎥
+                        {% elif material.material_type == "document" %}
+                            📄
+                        {% else %}
+                            📚
+                        {% endif %}
+                    </div>
+
+                    <h3>
+                        {{ material.title }}
+                    </h3>
+
+                    <p>
+                        {{ material.description or
+                           "Study material for this subject." }}
+                    </p>
+
+                    {% if material.material_type %}
+                        <span class="type">
+                            {{ material.material_type|capitalize }}
+                        </span>
+                    {% endif %}
+
+                    {% if material.file_path %}
+
+                        <br>
+
+                        <a
+                            class="open"
+                            href="{{ material.file_path }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Open Material →
+                        </a>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+
+            <div style="font-size:48px;">📚</div>
+
+            <h2>No study materials yet</h2>
+
+            <p>
+                Your teacher has not uploaded materials for
+                this subject yet.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ course.name }} | CIIT Portal</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #102a43;
+        }
+
+        .page {
+            max-width: 1250px;
+            margin: auto;
+            padding: 35px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1746a2, #2563eb);
+            color: white;
+            border-radius: 22px;
+            padding: 45px;
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .hero-content { flex: 1; }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,.18);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin: 0 0 12px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            line-height: 1.6;
+            opacity: .92;
+        }
+
+        .course-info {
+            display: flex;
+            gap: 25px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .price-card {
+            width: 300px;
+            background: white;
+            color: #102a43;
+            border-radius: 18px;
+            padding: 28px;
+            align-self: center;
+            box-shadow: 0 12px 35px rgba(0,0,0,.15);
+        }
+
+        .price-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .price {
+            font-size: 34px;
+            font-weight: 800;
+            margin: 8px 0 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .section {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            font-size: 25px;
+        }
+
+        .section-subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .chapter {
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .chapter-header {
+            padding: 20px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .chapter-title {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .chapter-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #e8f0ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .chapter-title h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .chapter-title p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .lesson-count {
+            color: #64748b;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .lessons {
+            padding: 8px 20px 15px;
+        }
+
+        .lesson {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 10px;
+            border-bottom: 1px solid #edf2f7;
+            gap: 15px;
+        }
+
+        .lesson:last-child { border-bottom: none; }
+
+        .lesson-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lesson-icon { color: #2563eb; }
+
+        .lesson-title { font-weight: 600; }
+
+        .lesson-duration {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .lesson-locked {
+            color: #94a3b8;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .lesson-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .progress-section {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #dbeafe;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 10px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 800px) {
+            .page { padding: 20px; }
+
+            .hero {
+                flex-direction: column;
+                padding: 30px;
+            }
+
+            .price-card { width: 100%; }
+
+            .hero h1 { font-size: 32px; }
+
+            .chapter-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <a href="{{ url_for('student.courses') }}" class="back">
+        ← Back to Courses
+    </a>
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            {% if is_enrolled %}
+                <span class="badge">✓ ENROLLED</span>
+            {% else %}
+                <span class="badge">AVAILABLE COURSE</span>
+            {% endif %}
+
+            <h1>{{ course.name }}</h1>
+
+            <p>
+                {{ course.short_description or course.description or
+                   "Build your skills with this professional course." }}
+            </p>
+
+            <div class="course-info">
+
+                {% if course.duration %}
+                    <span>⏱ {{ course.duration }}</span>
+                {% endif %}
+
+                {% if course.level %}
+                    <span>🎯 {{ course.level }}</span>
+                {% endif %}
+
+                <span>📚 {{ total_lessons }} Lessons</span>
+                <span>📖 {{ subjects|length }} Chapters</span>
+
+            </div>
+
+        </div>
+
+        <div class="price-card">
+
+            {% if is_enrolled %}
+
+                <!-- ENROLLED: NO PRICE -->
+                <div class="price-label">Course Status</div>
+
+                <div class="price">✓ Enrolled</div>
+
+                {% if current_lesson %}
+                    <a
+                        href="{{ url_for('student.lesson', lesson_id=current_lesson.id) }}"
+                        class="btn btn-success"
+                    >
+                        ▶ Continue Learning
+                    </a>
+                {% else %}
+                    <a
+                        href="#chapters"
+                        class="btn btn-success"
+                    >
+                        📖 View Chapters
+                    </a>
+                {% endif %}
+
+            {% else %}
+
+                <!-- NOT ENROLLED: PRICE -->
+                <div class="price-label">Course Price</div>
+
+                <div class="price">
+                    {% if course.price is not none %}
+                        ₹{{ "{:,.0f}".format(course.price) }}
+                    {% else %}
+                        Free
+                    {% endif %}
+                </div>
+
+                <a
+                    href="{{ url_for('student.buy_course', course_id=course.id) }}"
+                    class="btn btn-primary"
+                >
+                    💳 Buy Course
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    {% if course.description %}
+
+    <section class="section">
+        <h2>About This Course</h2>
+
+        <p class="section-subtitle">
+            {{ course.description }}
+        </p>
+    </section>
+
+    {% endif %}
+
+    {% if is_enrolled %}
+
+    <section class="section progress-section">
+
+        <div class="progress-top">
+            <span>Course Progress</span>
+            <span>{{ progress|round|int }}%</span>
+        </div>
+
+        <div class="progress-bar">
+            <div
+                class="progress-fill"
+                style="width: {{ progress|round|int }}%;"
+            ></div>
+        </div>
+
+        <p>
+            {{ lessons_completed }} of {{ total_lessons }}
+            lessons completed
+        </p>
+
+    </section>
+
+    {% endif %}
+
+    <section class="section" id="chapters">
+
+        <h2>Course Chapters</h2>
+
+        <p class="section-subtitle">
+            Explore the chapters and lessons included in this course.
+        </p>
+
+        {% if subjects %}
+
+            {% for subject in subjects %}
+
+            <div class="chapter">
+
+                <div class="chapter-header">
+
+                    <div class="chapter-title">
+
+                        <div class="chapter-number">
+                            {{ loop.index }}
+                        </div>
+
+                        <div>
+                            <h3>{{ subject.name }}</h3>
+
+                            {% if subject.description %}
+                                <p>{{ subject.description }}</p>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <div class="lesson-count">
+                        📚 {{ subject.lesson_count or 0 }} Lessons
+                    </div>
+
+                </div>
+
+                {% if subject.lessons %}
+
+                <div class="lessons">
+
+                    {% for lesson in subject.lessons %}
+
+                    <div class="lesson">
+
+                        <div class="lesson-left">
+
+                            {% if is_enrolled %}
+                                <span class="lesson-icon">▶</span>
+                            {% else %}
+                                <span class="lesson-icon">🔒</span>
+                            {% endif %}
+
+                            <span class="lesson-title">
+                                {{ lesson.title }}
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            {% if lesson.duration_minutes %}
+                                <span class="lesson-duration">
+                                    {{ lesson.duration_minutes }} min
+                                </span>
+                            {% endif %}
+
+                            {% if is_enrolled %}
+
+                                <a
+                                    class="lesson-link"
+                                    href="{{ url_for('student.lesson', lesson_id=lesson.id) }}"
+                                    style="margin-left:12px"
+                                >
+                                    Open
+                                </a>
+
+                            {% else %}
+
+                                <span class="lesson-locked">
+                                    🔒 Enroll to access
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="empty">
+                    No lessons have been added to this chapter yet.
+                </div>
+
+                {% endif %}
+
+                {% if is_enrolled %}
+                <div style="display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 20px;">
+                    <a href="{{ url_for('student.lessons', subject_id=subject.id) }}" class="btn btn-primary" style="width:auto;padding:10px 15px;font-size:13px;">📖 View Lessons</a>
+                    <a href="{{ url_for('student.materials', subject_id=subject.id) }}" class="btn btn-primary" style="width:auto;padding:10px 15px;font-size:13px;">📚 Study Materials</a>
+                </div>
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                No chapters have been added to this course yet.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+</body>
+</html>

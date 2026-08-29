@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard | CIIT Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:#f7f9fc;color:#172033}
+a{text-decoration:none;color:inherit}
+
+.sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:245px;
+    background:#fff;border-right:1px solid #e5e7eb;padding:22px 14px;
+}
+.brand{font-size:22px;font-weight:800;padding:4px 13px 32px}
+.brand span{color:#2563eb}
+.section-title{
+    font-size:10px;color:#94a3b8;font-weight:800;
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:0 13px 9px;margin-top:15px
+}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{
+    padding:12px 13px;border-radius:10px;
+    color:#475569;font-size:14px;font-weight:650
+}
+.nav a:hover,.nav a.active{background:#eff6ff;color:#2563eb}
+.logout{color:#dc2626!important}
+
+.main{margin-left:245px;min-height:100vh}
+.topbar{
+    height:70px;background:#fff;border-bottom:1px solid #e5e7eb;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 30px
+}
+.search{
+    width:360px;background:#f8fafc;border:1px solid #e2e8f0;
+    border-radius:9px;padding:11px 14px;color:#94a3b8;font-size:13px
+}
+.user{display:flex;align-items:center;gap:10px}
+.avatar{
+    width:38px;height:38px;border-radius:50%;background:#2563eb;
+    color:white;display:flex;align-items:center;justify-content:center;font-weight:800
+}
+.user-name{font-size:13px;font-weight:800}
+.user-role{font-size:11px;color:#64748b;margin-top:2px}
+
+.content{padding:30px;max-width:1500px;margin:auto}
+.welcome h1{font-size:28px;margin-bottom:6px}
+.welcome p{color:#64748b;font-size:14px;margin-bottom:25px}
+
+.hero{
+    background:linear-gradient(135deg,#173f9e,#2563eb);
+    border-radius:18px;padding:28px;color:white;
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:22px
+}
+.hero h2{font-size:25px;margin-bottom:7px}
+.hero p{color:#dbeafe;font-size:13px}
+.hero-box{
+    width:190px;height:115px;border-radius:15px;
+    background:rgba(255,255,255,.12);
+    display:flex;align-items:center;justify-content:center;
+    font-size:50px
+}
+
+.stats{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:15px;margin-bottom:24px
+}
+.stat{
+    background:#fff;border:1px solid #e5e7eb;border-radius:13px;
+    padding:20px
+}
+.stat-label{font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase}
+.stat-value{font-size:28px;font-weight:850;margin:12px 0 5px}
+.stat-note{font-size:11px;color:#94a3b8}
+
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+.card{
+    background:#fff;border:1px solid #e5e7eb;border-radius:14px;
+    padding:21px
+}
+.card h2{font-size:18px;margin-bottom:17px}
+.course{
+    border:1px solid #e5e7eb;border-radius:11px;padding:16px;
+    margin-bottom:11px;display:flex;align-items:center;
+    justify-content:space-between;gap:15px
+}
+.course:last-child{margin-bottom:0}
+.course-info{display:flex;align-items:center;gap:13px}
+.course-icon{
+    width:44px;height:44px;border-radius:10px;
+    background:#eff6ff;display:flex;align-items:center;
+    justify-content:center;font-size:22px
+}
+.course-name{font-weight:800;font-size:14px}
+.course-status{font-size:11px;color:#64748b;margin-top:4px}
+.badge{
+    font-size:10px;font-weight:800;color:#2563eb;
+    background:#eff6ff;padding:6px 9px;border-radius:20px
+}
+.btn{
+    display:inline-block;border:0;border-radius:8px;
+    padding:10px 14px;font-size:11px;font-weight:800;cursor:pointer
+}
+.primary{background:#2563eb;color:white}
+.secondary{background:#eff6ff;color:#2563eb}
+
+.quick{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px
+}
+.quick a{
+    border:1px solid #e5e7eb;border-radius:11px;padding:15px;
+    transition:.15s
+}
+.quick a:hover{border-color:#93c5fd;background:#f8fbff}
+.quick-icon{font-size:21px;margin-bottom:9px}
+.quick-title{font-size:13px;font-weight:800}
+.quick-text{font-size:11px;color:#64748b;margin-top:4px;line-height:1.4}
+
+.notice{
+    margin-top:20px;background:#eff6ff;border:1px solid #dbeafe;
+    color:#1e40af;border-radius:11px;padding:14px;font-size:12px
+}
+
+.empty{
+    text-align:center;padding:35px;color:#64748b;
+    border:1px dashed #cbd5e1;border-radius:11px;font-size:13px
+}
+
+@media(max-width:950px){
+    .stats{grid-template-columns:1fr 1fr}
+    .grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+    .sidebar{width:70px}
+    .brand{font-size:0}
+    .section-title{display:none}
+    .nav a{font-size:0;text-align:center}
+    .main{margin-left:70px}
+    .topbar{padding:0 15px}
+    .search{width:200px}
+    .content{padding:18px}
+    .hero{display:block}
+    .hero-box{display:none}
+}
+.search-box {
+    width: 100%;
+    max-width: 520px;
+    height: 44px;
+    background: #f8fafc;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 12px;
+}
+
+.search-icon {
+    font-size: 18px;
+    color: #64748b;
+    margin-right: 8px;
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    font-size: 14px;
+    color: #0f172a;
+}
+
+.search-box input::placeholder {
+    color: #94a3b8;
+}
+
+.clear-search {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.clear-search:hover {
+    color: #ef4444;
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+   <div class="section-title">Teaching</div>
+
+<nav class="nav">
+
+    <a href="{{ url_for('teacher.dashboard') }}" class="active">
+        🏠 Dashboard
+    </a>
+
+    <a href="{{ url_for('teacher.courses_subjects') }}">
+        📚 Courses & Subjects
+    </a>
+
+    <a href="{{ url_for('teacher.lessons') }}">
+        📖 Manage Lessons
+    </a>
+
+</nav>
+
+    <div class="section-title">Account</div>
+    <nav class="nav">
+        <a href="#">👤 Profile</a>
+        <a href="{{ url_for('auth.logout') }}" class="logout">↪ Logout</a>
+    </nav>
+</aside>
+
+<div class="main">
+
+<header class="topbar">
+    <div class="search-box">
+    <span class="search-icon">⌕</span>
+
+    <input
+        type="text"
+        id="dashboardSearch"
+        placeholder="Search courses, subjects, lessons..."
+        autocomplete="off"
+    >
+
+    <button
+        type="button"
+        id="clearSearch"
+        class="clear-search"
+        style="display:none;"
+    >
+        ×
+    </button>
+</div>
+
+    <div class="user">
+        <div class="avatar">
+            {{ user.get("full_name", "T")[0]|upper }}
+        </div>
+        <div>
+            <div class="user-name">{{ user.get("full_name", "Teacher") }}</div>
+            <div class="user-role">Teacher</div>
+        </div>
+    </div>
+</header>
+
+<main class="content">
+
+<section class="welcome">
+    <h1>Welcome back, {{ user.get("full_name", "Teacher") }} 👋</h1>
+    <p>Manage your courses, lessons and student learning content from one place.</p>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div style="padding:12px 15px;border-radius:9px;margin-bottom:18px;font-size:13px;
+                    {% if category == 'success' %}
+                    background:#dcfce7;color:#166534;
+                    {% else %}
+                    background:#fee2e2;color:#991b1b;
+                    {% endif %}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<section class="hero">
+    <div>
+        <div style="font-size:11px;font-weight:800;opacity:.8;margin-bottom:7px">
+            TEACHER PORTAL
+        </div>
+        <h2>Build better learning experiences</h2>
+        <p>Create lessons and keep your course content organized for students.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+            <a href="{{ url_for('teacher.lessons') }}"
+               class="btn"
+               style="background:white;color:#2563eb">
+                + Manage Lessons
+            </a>
+            <button type="button"
+                    class="btn"
+                    onclick="openCourseModal()"
+                    style="background:#fff;color:#2563eb">
+                + Add Course
+            </button>
+        </div>
+    </div>
+    <div class="hero-box">📚</div>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <div class="stat-label">Courses</div>
+        <div class="stat-value">{{ courses|length }}</div>
+        <div class="stat-note">Available courses</div>
+    </div>
+
+    <div class="stat">
+        <div class="stat-label">Active Courses</div>
+        <div class="stat-value">
+            {{ courses|selectattr("status", "equalto", "active")|list|length }}
+        </div>
+        <div class="stat-note">Currently active</div>
+    </div>
+
+    <div class="stat">
+        <div class="stat-label">Lesson Management</div>
+        <div class="stat-value">→</div>
+        <div class="stat-note">Create and update content</div>
+    </div>
+
+    <div class="stat">
+        <div class="stat-label">Portal Status</div>
+        <div class="stat-value">●</div>
+        <div class="stat-note">Teacher account active</div>
+    </div>
+</section>
+
+<div class="grid">
+
+<section class="card">
+    <h2>My Courses</h2>
+
+    {% if courses %}
+        {% for course in courses %}
+        <div
+    class="course searchable-item"
+    data-search="{{ course.name|lower }}"
+>
+            <div class="course-info">
+                <div class="course-icon">📊</div>
+                <div>
+                    <div class="course-name">{{ course.name }}</div>
+                    <div class="course-status">
+                        Course ID: {{ course.id }}
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:9px">
+                <span class="badge">{{ course.status or "active" }}</span>
+                <a href="{{ url_for('teacher.lessons', course_id=course.id) }}"
+                   class="btn secondary">
+                    Manage
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty">
+            No courses are available yet.
+        </div>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Quick Actions</h2>
+
+    <div class="quick">
+        <a href="javascript:void(0)" onclick="openCourseModal()">
+            <div class="quick-icon">📘</div>
+            <div class="quick-title">Add Course</div>
+            <div class="quick-text">Create a new course for students.</div>
+        </a>
+
+        <a href="{{ url_for('teacher.lessons') }}">
+            <div class="quick-icon">➕</div>
+            <div class="quick-title">Add Lesson</div>
+            <div class="quick-text">Create new course content.</div>
+        </a>
+
+        <a href="{{ url_for('teacher.lessons') }}">
+            <div class="quick-icon">✏️</div>
+            <div class="quick-title">Edit Lessons</div>
+            <div class="quick-text">Update existing lessons.</div>
+        </a>
+
+        <a href="{{ url_for('teacher.lessons') }}">
+            <div class="quick-icon">📹</div>
+            <div class="quick-title">Video Content</div>
+            <div class="quick-text">Add video URLs to lessons.</div>
+        </a>
+
+        <a href="{{ url_for('teacher.lessons') }}">
+            <div class="quick-icon">📄</div>
+            <div class="quick-title">Study Notes</div>
+            <div class="quick-text">Attach notes and PDFs.</div>
+        </a>
+    </div>
+
+    <div class="notice">
+        💡 Select a course and subject from <b>Manage Lessons</b> to
+        add or update the curriculum.
+    </div>
+</section>
+
+</div>
+
+</main>
+</div>
+
+
+<!-- Add Course Modal -->
+<div id="courseModal"
+     style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);
+            z-index:1000;align-items:center;justify-content:center;padding:20px">
+    <div style="width:100%;max-width:480px;background:#fff;border-radius:16px;
+                padding:24px;box-shadow:0 20px 50px rgba(15,23,42,.2)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+            <div>
+                <h2 style="font-size:20px;margin-bottom:4px">Add New Course</h2>
+                <p style="font-size:12px;color:#64748b">Create a course that can be used for student learning.</p>
+            </div>
+            <button type="button" onclick="closeCourseModal()"
+                    style="border:0;background:#f1f5f9;width:34px;height:34px;
+                           border-radius:50%;font-size:18px;cursor:pointer">×</button>
+        </div>
+
+        <form method="POST" action="{{ url_for('teacher.add_course') }}">
+            <div style="margin-bottom:14px">
+                <label style="display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:7px">
+                    COURSE NAME *
+                </label>
+                <input type="text" name="name" required
+                       placeholder="e.g. Data Science"
+                       style="width:100%;border:1px solid #dbe2ea;border-radius:8px;
+                              padding:12px;font:inherit;font-size:13px">
+            </div>
+
+            <div style="margin-bottom:18px">
+                <label style="display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:7px">
+                    STATUS
+                </label>
+                <select name="status"
+                        style="width:100%;border:1px solid #dbe2ea;border-radius:8px;
+                               padding:12px;font:inherit;font-size:13px;background:#fff">
+                    <option value="active" selected>Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px">
+                <button type="button" class="btn secondary" onclick="closeCourseModal()">Cancel</button>
+                <button type="submit" class="btn primary">+ Create Course</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openCourseModal(){
+    const modal = document.getElementById("courseModal");
+    if(modal) modal.style.display = "flex";
+}
+
+function closeCourseModal(){
+    const modal = document.getElementById("courseModal");
+    if(modal) modal.style.display = "none";
+}
+
+document.addEventListener("click", function(event){
+    const modal = document.getElementById("courseModal");
+    if(event.target === modal) closeCourseModal();
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("dashboardSearch");
+    const clearButton = document.getElementById("clearSearch");
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener("input", function () {
+
+        const searchText = this.value.trim().toLowerCase();
+
+        clearButton.style.display =
+            searchText ? "block" : "none";
+
+        const items = document.querySelectorAll(
+            ".searchable-item"
+        );
+
+        items.forEach(function (item) {
+
+            const text =
+                item.getAttribute("data-search") ||
+                item.innerText ||
+                "";
+
+            if (text.toLowerCase().includes(searchText)) {
+                item.style.display = "";
+            } else {
+                item.style.display = "none";
+            }
+
+        });
+    });
+
+    clearButton.addEventListener("click", function () {
+
+        searchInput.value = "";
+
+        searchInput.dispatchEvent(
+            new Event("input")
+        );
+
+        searchInput.focus();
+    });
+
+});
+</script>
+
+</body>
+</html>

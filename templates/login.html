@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIIT - Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#eef4ff,#f8fafc);display:flex;align-items:center;justify-content:center;padding:24px;color:#111827}
+.login-container{width:min(430px,100%);background:#fff;padding:42px;border-radius:22px;box-shadow:0 20px 55px rgba(15,23,42,.10)}
+.logo{text-align:center;margin-bottom:16px}
+.logo-icon{width:62px;height:62px;margin:auto;display:flex;align-items:center;justify-content:center;border-radius:17px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-size:28px;font-weight:800}
+h1{text-align:center;margin:8px 0 7px;font-size:34px}
+.subtitle{text-align:center;color:#64748b;margin:0 0 24px;font-size:17px}
+.role-note{display:flex;gap:10px;padding:12px 14px;margin-bottom:22px;border-radius:11px;background:#eff6ff;border:1px solid #dbeafe;color:#315b96;font-size:13px;line-height:1.45}
+.role-note strong{color:#1d4ed8}
+label{display:block;margin:18px 0 7px;font-weight:700;color:#334155}
+.input-wrap{position:relative}
+input{width:100%;padding:14px 15px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:15px}
+input:focus{outline:none;background:#fff;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.10)}
+.password-input{padding-right:70px}
+.show-password{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#2563eb;font-size:13px;font-weight:700;cursor:pointer}
+.login-button{width:100%;margin-top:26px;padding:14px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.login-button:hover{background:#1d4ed8}
+.message{padding:12px 14px;margin-bottom:16px;border-radius:10px;background:#fee2e2;border:1px solid #fecaca;color:#991b1b;font-size:14px}
+.success{background:#dcfce7;border-color:#bbf7d0;color:#166534}
+.register-link{text-align:center;margin-top:23px;color:#64748b;font-size:15px}
+.register-link a{color:#2563eb;text-decoration:none;font-weight:700}
+.back-home{text-align:center;margin-top:17px}
+.back-home a{color:#64748b;text-decoration:none;font-size:14px}
+@media(max-width:520px){.login-container{padding:30px 24px}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<div class="login-container">
+<div class="logo"><div class="logo-icon">&lt;/&gt;</div></div>
+<h1>Welcome Back</h1>
+<p class="subtitle">Login to your CIIT account</p>
+
+<div class="role-note">
+<span>🔐</span>
+<span><strong>One login for everyone.</strong><br>
+Your Student, Teacher, or Admin dashboard opens automatically according to your account role.</span>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="message {% if category == 'success' %}success{% endif %}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('auth.login') }}">
+<label for="email">Email</label>
+<input id="email" type="email" name="email" placeholder="Enter your email" autocomplete="email" required>
+
+<label for="password">Password</label>
+<div class="input-wrap">
+<input id="password" class="password-input" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+<button type="button" class="show-password" onclick="togglePassword()" id="passwordToggle">Show</button>
+</div>
+
+<button type="submit" class="login-button">Login</button>
+</form>
+
+<div class="register-link">Don't have an account?
+<a href="{{ url_for('auth.register_page') }}">Create Account</a></div>
+
+<div class="back-home"><a href="/">← Back to CIIT</a></div>
+</div>
+
+<script>
+function togglePassword(){
+ const p=document.getElementById("password");
+ const b=document.getElementById("passwordToggle");
+ if(p.type==="password"){p.type="text";b.textContent="Hide";}
+ else{p.type="password";b.textContent="Show";}
+}
+</script>
+</body>
+</html>

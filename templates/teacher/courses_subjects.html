@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Subjects | CIIT Teacher</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+    background:#f7f9fc;
+    color:#172033;
+}
+a{text-decoration:none;color:inherit}
+.sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:260px;
+    background:#fff;border-right:1px solid #e5e7eb;padding:22px 14px;
+}
+.brand{font-size:21px;font-weight:800;padding:4px 12px 30px}
+.brand span{color:#2563eb}
+.label{
+    font-size:10px;color:#94a3b8;font-weight:800;
+    text-transform:uppercase;letter-spacing:.08em;
+    padding:0 13px 8px;margin-top:12px;
+}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{
+    padding:11px 13px;border-radius:9px;font-size:14px;
+    font-weight:600;color:#475569;
+}
+.nav a:hover,.nav a.active{background:#eff6ff;color:#2563eb}
+.main{margin-left:260px;min-height:100vh}
+.topbar{
+    height:70px;background:#fff;border-bottom:1px solid #e5e7eb;
+    padding:0 30px;display:flex;align-items:center;
+    justify-content:space-between;
+}
+.user{font-size:13px;color:#475569}
+.content{padding:32px;max-width:1300px;margin:auto}
+h1{font-size:29px;margin-bottom:7px}
+.page-desc{color:#64748b;font-size:14px;margin-bottom:25px}
+.course-card{
+    background:#fff;border:1px solid #e5e7eb;border-radius:15px;
+    padding:24px;margin-bottom:20px;
+}
+.course-top{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:15px;padding-bottom:20px;border-bottom:1px solid #eef0f4;
+}
+.course-title{font-size:22px;font-weight:800}
+.course-id{font-size:12px;color:#64748b;margin-top:5px}
+.status{
+    background:#ecfdf5;color:#15803d;padding:6px 11px;
+    border-radius:999px;font-size:11px;font-weight:800;
+}
+.section-title{
+    font-size:13px;font-weight:800;margin:22px 0 12px;
+    color:#334155;text-transform:uppercase;
+}
+.subject{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:20px;padding:18px;border:1px solid #e5e7eb;
+    border-radius:12px;background:#fff;margin-bottom:10px;
+}
+.subject:hover{border-color:#bfdbfe;background:#fbfdff}
+.subject-left{display:flex;align-items:flex-start;gap:12px}
+.icon{
+    width:38px;height:38px;border-radius:10px;background:#eff6ff;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.subject-name{font-size:16px;font-weight:800}
+.subject-desc{font-size:12px;color:#64748b;margin-top:5px}
+.btn{
+    display:inline-block;border:0;border-radius:8px;
+    padding:10px 15px;font-size:12px;font-weight:800;cursor:pointer;
+}
+.primary{background:#eef2ff;color:#2563eb}
+.primary:hover{background:#dbeafe}
+.empty{
+    text-align:center;padding:35px;border:1px dashed #cbd5e1;
+    border-radius:12px;color:#64748b;font-size:13px;
+}
+.back{
+    display:inline-block;color:#2563eb;font-size:13px;font-weight:700;
+    margin-bottom:15px;
+}
+
+.alert{
+    padding:12px 15px;
+    border-radius:9px;
+    margin-bottom:18px;
+    font-size:13px;
+}
+.success{background:#dcfce7;color:#166534}
+.error{background:#fee2e2;color:#991b1b}
+.subject{flex-wrap:wrap}
+
+@media(max-width:800px){
+    .sidebar{width:210px}
+    .main{margin-left:210px}
+    .content{padding:20px}
+    .subject{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">CIIT <span>Teacher</span></div>
+
+    <div class="label">Management</div>
+    <nav class="nav">
+        <a href="{{ url_for('teacher.dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ url_for('teacher.courses_subjects') }}" class="active">
+            📚 Courses & Subjects
+        </a>
+        <a href="{{ url_for('teacher.lessons') }}">📖 Lessons</a>
+    </nav>
+
+    <div class="label" style="margin-top:24px">Account</div>
+    <nav class="nav">
+        <a href="#">👤 Profile</a>
+        <a href="{{ url_for('auth.logout') }}" style="color:#dc2626">
+            ↪ Logout
+        </a>
+    </nav>
+</aside>
+
+<div class="main">
+
+<header class="topbar">
+    <strong>Teacher Portal</strong>
+    <div class="user">👤 {{ user.get("full_name", "Teacher") }}</div>
+</header>
+
+<main class="content">
+
+<a class="back" href="{{ url_for('teacher.dashboard') }}">← Back to Dashboard</a>
+
+<h1>Courses & Subjects</h1>
+
+<p class="page-desc">
+    Select a course to view, add, edit and delete its subjects.
+</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+    {% endfor %}
+{% endwith %}
+
+<!-- COURSE SELECTOR -->
+<div class="course-card">
+    <div style="font-size:17px;font-weight:800;margin-bottom:6px;">
+        Select Course
+    </div>
+
+    <div style="font-size:13px;color:#64748b;margin-bottom:18px;">
+        Choose a course and its subjects will appear below.
+    </div>
+
+    <form method="GET" action="{{ url_for('teacher.courses_subjects') }}">
+        <div style="
+            display:grid;
+            grid-template-columns:minmax(0,1fr) auto;
+            gap:12px;
+            align-items:end;
+        ">
+            <div>
+                <label style="
+                    display:block;
+                    font-size:11px;
+                    font-weight:800;
+                    color:#475569;
+                    margin-bottom:7px;
+                ">COURSE</label>
+
+                <select
+                    name="course_id"
+                    required
+                    onchange="this.form.submit()"
+                    style="
+                        width:100%;
+                        border:1px solid #dbe2ea;
+                        border-radius:8px;
+                        padding:12px;
+                        font:inherit;
+                        font-size:13px;
+                        background:#fff;
+                    "
+                >
+                    <option value="">Select course</option>
+
+                    {% for course in courses %}
+                        <option
+                            value="{{ course.id }}"
+                            {% if selected_course_id|string == course.id|string %}selected{% endif %}
+                        >
+                            {{ course.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn primary">
+                📚 View Subjects
+            </button>
+        </div>
+    </form>
+</div>
+
+
+{% if selected_course %}
+
+<div class="course-card">
+
+    <!-- SELECTED COURSE -->
+    <div class="course-top">
+        <div>
+            <div class="course-title">
+                {{ selected_course.name }}
+            </div>
+
+            <div class="course-id">
+                Course ID: {{ selected_course.id }}
+            </div>
+        </div>
+
+        {% if selected_course.status %}
+            <span class="status">
+                {{ selected_course.status|capitalize }}
+            </span>
+        {% endif %}
+    </div>
+
+
+    <!-- SUBJECT HEADER -->
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:15px;
+        margin-top:20px;
+        margin-bottom:12px;
+    ">
+        <div class="section-title" style="margin:0;">
+            Subjects
+        </div>
+
+        <button
+            type="button"
+            class="btn primary"
+            onclick="toggleAddSubject()"
+        >
+            + Add Subject
+        </button>
+    </div>
+
+
+    <!-- ADD SUBJECT FORM -->
+    <div id="addSubjectBox" style="
+        display:none;
+        background:#f8fafc;
+        border:1px solid #dbe2ea;
+        border-radius:12px;
+        padding:18px;
+        margin-bottom:16px;
+    ">
+
+        <div style="font-size:16px;font-weight:800;margin-bottom:5px;">
+            Add Subject
+        </div>
+
+        <div style="font-size:12px;color:#64748b;margin-bottom:16px;">
+            Add a subject under {{ selected_course.name }}.
+        </div>
+
+        <form method="POST" action="{{ url_for('teacher.add_subject') }}">
+
+            <input
+                type="hidden"
+                name="course_id"
+                value="{{ selected_course.id }}"
+            >
+
+            <div style="
+                display:grid;
+                grid-template-columns:1fr 1.5fr;
+                gap:12px;
+            ">
+
+                <div>
+                    <label style="
+                        display:block;
+                        font-size:11px;
+                        font-weight:800;
+                        color:#475569;
+                        margin-bottom:7px;
+                    ">SUBJECT NAME *</label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        required
+                        placeholder="e.g. Excel"
+                        style="
+                            width:100%;
+                            border:1px solid #dbe2ea;
+                            border-radius:8px;
+                            padding:11px;
+                            font:inherit;
+                            font-size:13px;
+                        "
+                    >
+                </div>
+
+                <div>
+                    <label style="
+                        display:block;
+                        font-size:11px;
+                        font-weight:800;
+                        color:#475569;
+                        margin-bottom:7px;
+                    ">DESCRIPTION</label>
+
+                    <input
+                        type="text"
+                        name="description"
+                        placeholder="e.g. Advanced Excel for Data Analytics"
+                        style="
+                            width:100%;
+                            border:1px solid #dbe2ea;
+                            border-radius:8px;
+                            padding:11px;
+                            font:inherit;
+                            font-size:13px;
+                        "
+                    >
+                </div>
+
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:14px;">
+
+                <button type="submit" class="btn primary">
+                    + Save Subject
+                </button>
+
+                <button
+                    type="button"
+                    class="btn secondary"
+                    onclick="toggleAddSubject()"
+                >
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+
+
+    <!-- SUBJECT LIST -->
+    {% if subjects %}
+
+        {% for subject in subjects %}
+
+        <div class="subject">
+
+            <div class="subject-left">
+
+                <div class="icon">📚</div>
+
+                <div style="flex:1;">
+
+                    <div class="subject-name">
+                        {{ subject.name }}
+                    </div>
+
+                    {% if subject.description %}
+                        <div class="subject-desc">
+                            {{ subject.description }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div style="
+                display:flex;
+                gap:8px;
+                flex-wrap:wrap;
+                justify-content:flex-end;
+            ">
+
+                <!-- MANAGE LESSONS -->
+                <a
+                    class="btn primary"
+                    href="{{ url_for(
+                        'teacher.lessons',
+                        course_id=selected_course.id,
+                        subject_id=subject.id
+                    ) }}"
+                >
+                    📖 Manage Lessons
+                </a>
+
+
+                <!-- EDIT -->
+                <button
+                    type="button"
+                    class="btn secondary"
+                    onclick="toggleEditSubject({{ subject.id }})"
+                >
+                    ✏ Edit
+                </button>
+
+
+                <!-- DELETE -->
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'teacher.delete_subject',
+                        subject_id=subject.id
+                    ) }}"
+                    onsubmit="return confirm('Delete this subject?');"
+                >
+
+                    <input
+                        type="hidden"
+                        name="course_id"
+                        value="{{ selected_course.id }}"
+                    >
+
+                    <button type="submit" class="btn danger">
+                        🗑 Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- EDIT SUBJECT FORM -->
+            <div
+                id="editSubject{{ subject.id }}"
+                style="
+                    display:none;
+                    width:100%;
+                    margin-top:15px;
+                    padding-top:15px;
+                    border-top:1px solid #e5e7eb;
+                "
+            >
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'teacher.edit_subject',
+                        subject_id=subject.id
+                    ) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="course_id"
+                        value="{{ selected_course.id }}"
+                    >
+
+                    <div style="
+                        display:grid;
+                        grid-template-columns:1fr 1.5fr;
+                        gap:12px;
+                    ">
+
+                        <div>
+                            <label style="
+                                display:block;
+                                font-size:11px;
+                                font-weight:800;
+                                color:#475569;
+                                margin-bottom:7px;
+                            ">SUBJECT NAME</label>
+
+                            <input
+                                type="text"
+                                name="name"
+                                value="{{ subject.name }}"
+                                required
+                                style="
+                                    width:100%;
+                                    border:1px solid #dbe2ea;
+                                    border-radius:8px;
+                                    padding:11px;
+                                "
+                            >
+                        </div>
+
+                        <div>
+                            <label style="
+                                display:block;
+                                font-size:11px;
+                                font-weight:800;
+                                color:#475569;
+                                margin-bottom:7px;
+                            ">DESCRIPTION</label>
+
+                            <input
+                                type="text"
+                                name="description"
+                                value="{{ subject.description or '' }}"
+                                style="
+                                    width:100%;
+                                    border:1px solid #dbe2ea;
+                                    border-radius:8px;
+                                    padding:11px;
+                                "
+                            >
+                        </div>
+
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:12px;">
+
+                        <button type="submit" class="btn primary">
+                            Save Changes
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn secondary"
+                            onclick="toggleEditSubject({{ subject.id }})"
+                        >
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            No subjects have been added to
+            <strong>{{ selected_course.name }}</strong> yet.
+            <br><br>
+            Click <strong>+ Add Subject</strong> to create one.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% else %}
+
+<div class="course-card">
+    <div class="empty">
+        Select a course above to view its subjects.
+    </div>
+</div>
+
+{% endif %}
+
+</main>
+</div>
+
+
+<script>
+function toggleAddSubject(){
+    const box = document.getElementById("addSubjectBox");
+    if (!box) return;
+
+    if (box.style.display === "none" || box.style.display === "") {
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+    }
+}
+
+function toggleEditSubject(id){
+    const box = document.getElementById("editSubject" + id);
+    if (!box) return;
+
+    box.style.display =
+        box.style.display === "none" || box.style.display === ""
+        ? "block"
+        : "none";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIIT - Create Account</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+    background:linear-gradient(135deg,#eef4ff,#f8fafc);
+    color:#111827;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px 20px;
+}
+
+.register-container{
+    width:min(620px,100%);
+    background:#fff;
+    border-radius:24px;
+    padding:38px 42px;
+    box-shadow:0 20px 60px rgba(15,23,42,.10);
+}
+
+.logo{
+    display:flex;
+    justify-content:center;
+    margin-bottom:16px;
+}
+
+.logo-icon{
+    width:62px;
+    height:62px;
+    border-radius:17px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:#fff;
+    font-size:27px;
+    font-weight:800;
+}
+
+h1{
+    text-align:center;
+    font-size:32px;
+    margin:8px 0;
+}
+
+.subtitle{
+    text-align:center;
+    color:#64748b;
+    margin:0 0 25px;
+}
+
+.message{
+    padding:12px 14px;
+    border-radius:10px;
+    margin-bottom:16px;
+    font-size:14px;
+    background:#fee2e2;
+    border:1px solid #fecaca;
+    color:#991b1b;
+}
+
+.message.success{
+    background:#dcfce7;
+    border-color:#bbf7d0;
+    color:#166534;
+}
+
+label{
+    display:block;
+    margin:15px 0 7px;
+    color:#334155;
+    font-weight:700;
+}
+
+input,
+select{
+    width:100%;
+    padding:13px 14px;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+    background:#f8fafc;
+    color:#111827;
+    font-size:15px;
+}
+
+input:focus,
+select:focus{
+    outline:none;
+    background:#fff;
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+}
+
+/* ROLE SELECTION */
+.role-title{
+    margin-top:21px;
+    margin-bottom:10px;
+    font-weight:700;
+    color:#334155;
+}
+
+.role-options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.role-option{
+    position:relative;
+}
+
+.role-option input{
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+}
+
+.role-card{
+    display:block;
+    cursor:pointer;
+    padding:16px;
+    border:1.5px solid #dbe2ea;
+    border-radius:13px;
+    background:#fff;
+    transition:.2s;
+}
+
+.role-card:hover{
+    border-color:#93c5fd;
+    background:#f8fbff;
+}
+
+.role-option input:checked + .role-card{
+    border-color:#2563eb;
+    background:#eff6ff;
+    box-shadow:0 0 0 3px rgba(37,99,235,.08);
+}
+
+.role-icon{
+    font-size:24px;
+    margin-bottom:7px;
+}
+
+.role-name{
+    display:block;
+    font-weight:800;
+    color:#172033;
+}
+
+.role-description{
+    display:block;
+    margin-top:4px;
+    color:#64748b;
+    font-size:12px;
+    line-height:1.4;
+}
+
+.role-note{
+    margin-top:10px;
+    color:#64748b;
+    font-size:12px;
+}
+
+.row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+}
+
+.register-button{
+    width:100%;
+    margin-top:25px;
+    padding:14px;
+    border:0;
+    border-radius:10px;
+    background:#2563eb;
+    color:#fff;
+    font-size:17px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.register-button:hover{
+    background:#1d4ed8;
+}
+
+.login-link{
+    text-align:center;
+    margin-top:21px;
+    color:#64748b;
+}
+
+.login-link a{
+    color:#2563eb;
+    text-decoration:none;
+    font-weight:700;
+}
+
+.back-home{
+    text-align:center;
+    margin-top:15px;
+}
+
+.back-home a{
+    color:#64748b;
+    text-decoration:none;
+    font-size:14px;
+}
+
+@media(max-width:600px){
+    .register-container{
+        padding:30px 23px;
+    }
+
+    .row,
+    .role-options{
+        grid-template-columns:1fr;
+    }
+
+    h1{
+        font-size:28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+    <div class="logo">
+        <div class="logo-icon">&lt;/&gt;</div>
+    </div>
+
+    <h1>Create your CIIT account</h1>
+    <p class="subtitle">Start your learning journey with CIIT</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="message {% if category == 'success' %}success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+
+        <label for="full_name">Full Name *</label>
+        <input
+            id="full_name"
+            type="text"
+            name="full_name"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+        >
+
+        <label for="email">Email *</label>
+        <input
+            id="email"
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+        >
+
+        <label for="password">Password *</label>
+        <input
+            id="password"
+            type="password"
+            name="password"
+            placeholder="Minimum 6 characters"
+            autocomplete="new-password"
+            minlength="6"
+            required
+        >
+
+        <div class="row">
+            <div>
+                <label for="mobile">Mobile Number</label>
+                <input
+                    id="mobile"
+                    type="tel"
+                    name="mobile"
+                    placeholder="Enter mobile number"
+                >
+            </div>
+
+            <div>
+                <label for="whatsapp">WhatsApp Number</label>
+                <input
+                    id="whatsapp"
+                    type="tel"
+                    name="whatsapp"
+                    placeholder="Enter WhatsApp number"
+                >
+            </div>
+        </div>
+
+        <div class="role-title">Select Account Type *</div>
+
+        <div class="role-options">
+
+            <div class="role-option">
+                <input
+                    type="radio"
+                    id="student"
+                    name="role"
+                    value="student"
+                    required
+                >
+
+                <label class="role-card" for="student">
+                    <span class="role-icon">🎓</span>
+                    <span class="role-name">Student</span>
+                    <span class="role-description">
+                        Learn courses, attend lessons, submit assignments and take tests.
+                    </span>
+                </label>
+            </div>
+
+            <div class="role-option">
+                <input
+                    type="radio"
+                    id="teacher"
+                    name="role"
+                    value="teacher"
+                >
+
+                <label class="role-card" for="teacher">
+                    <span class="role-icon">👨‍🏫</span>
+                    <span class="role-name">Teacher</span>
+                    <span class="role-description">
+                        Manage courses, lessons, assignments and student progress.
+                    </span>
+                </label>
+            </div>
+
+        </div>
+
+        <div class="role-note">
+            Admin accounts are created separately and cannot be selected during public registration.
+        </div>
+
+        <button type="submit" class="register-button">
+            Create Account
+        </button>
+
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="{{ url_for('auth.login_page') }}">Login</a>
+    </div>
+
+    <div class="back-home">
+        <a href="/">← Back to CIIT</a>
+    </div>
+
+</div>
+
+</body>
+</html>

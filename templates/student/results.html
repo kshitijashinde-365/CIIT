@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tests & Results | CIIT</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#102a43}
+.page{max-width:1180px;margin:auto;padding:35px 25px 60px}.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px}
+h1{margin:0;font-size:32px}.sub{margin-top:8px;color:#64748b}.back{color:#2563eb;text-decoration:none;font-weight:700}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 5px 20px rgba(15,23,42,.05)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.muted{color:#64748b}.badge{display:inline-block;padding:6px 10px;border-radius:20px;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:800}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:10px}.fill{height:100%;background:#2563eb;border-radius:20px}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f8fafc;border-radius:12px;padding:18px;text-align:center}.stat strong{display:block;font-size:24px}.stat span{font-size:12px;color:#64748b}
+.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:14px;border-bottom:1px solid #e2e8f0}.table th{font-size:12px;color:#64748b}.empty{text-align:center;padding:50px;color:#64748b;border:1px dashed #cbd5e1;border-radius:14px}
+.btn{display:inline-block;padding:10px 14px;border-radius:9px;background:#2563eb;color:white;text-decoration:none;font-size:13px;font-weight:800;margin-top:15px}
+@media(max-width:750px){.top{flex-direction:column;gap:15px}.grid,.statrow{grid-template-columns:1fr}}
+</style></head><body><div class="page">
+<div class="top"><div><h1>📝 Tests & Results</h1><div class="sub">View your quizzes, attempts and scores.</div></div><a class="back" href="{{ url_for('student.dashboard') }}">← Dashboard</a></div>
+{% if results %}<div class="card"><table class="table"><thead><tr><th>Test</th><th>Course / Chapter</th><th>Score</th><th>Percentage</th><th>Completed</th></tr></thead><tbody>
+{% for result in results %}<tr><td><strong>{{ result.title }}</strong></td><td>{{ result.course_name or '-' }} / {{ result.subject_name or '-' }}</td><td>{{ result.score or 0 }} / {{ result.total_questions or '-' }}</td><td>{{ result.percentage or 0 }}%</td><td>{{ result.completed_at or '-' }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card empty"><div style="font-size:48px">📝</div><h2>No test results yet</h2><p>Completed quizzes and tests will appear here.</p></div>{% endif %}
+</div></body></html>

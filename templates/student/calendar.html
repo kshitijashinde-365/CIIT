@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Calendar | CIIT Student Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #12213f;
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 35px 24px 60px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .back {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            margin-top: 8px;
+            color: #64748b;
+        }
+
+        .section {
+            margin-top: 32px;
+        }
+
+        .section-title {
+            margin: 0 0 16px;
+            font-size: 22px;
+        }
+
+        .events {
+            display: grid;
+            gap: 16px;
+        }
+
+        .event {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 6px 22px rgba(15, 23, 42, .05);
+        }
+
+        .event-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .course {
+            font-size: 19px;
+            font-weight: 750;
+            color: #0f172a;
+        }
+
+        .batch {
+            margin-top: 5px;
+            color: #64748b;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: capitalize;
+            white-space: nowrap;
+        }
+
+        .details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .detail {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 9px 12px;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .empty {
+            background: #fff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 35px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .course-link {
+            display: inline-block;
+            margin-top: 16px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 650px) {
+            .topbar,
+            .event-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <div class="topbar">
+        <div>
+            <h1>📅 Calendar</h1>
+            <div class="subtitle">
+                Your enrolled course schedules and batches
+            </div>
+        </div>
+
+        <a
+            href="{{ url_for('student.dashboard') }}"
+            class="back"
+        >
+            ← Dashboard
+        </a>
+    </div>
+
+
+    <!-- UPCOMING / CURRENT -->
+    <section class="section">
+
+        <h2 class="section-title">
+            📌 Upcoming Classes
+        </h2>
+
+        {% if upcoming_events %}
+
+            <div class="events">
+
+                {% for event in upcoming_events %}
+
+                    <div class="event">
+
+                        <div class="event-top">
+
+                            <div>
+                                <div class="course">
+                                    {{ event.course_name }}
+                                </div>
+
+                                {% if event.batch_name %}
+                                    <div class="batch">
+                                        Batch: {{ event.batch_name }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {% if event.status %}
+                                <span class="status">
+                                    {{ event.status }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="details">
+
+                            {% if event.start_date %}
+                                <div class="detail">
+                                    📅 Start:
+                                    {{ event.start_date }}
+                                </div>
+                            {% endif %}
+
+                            {% if event.end_date %}
+                                <div class="detail">
+                                    📅 End:
+                                    {{ event.end_date }}
+                                </div>
+                            {% endif %}
+
+                            {% if event.start_time %}
+                                <div class="detail">
+                                    🕐
+                                    {{ event.start_time }}
+                                    {% if event.end_time %}
+                                        – {{ event.end_time }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if event.mode %}
+                                <div class="detail">
+                                    💻
+                                    {{ event.mode|capitalize }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        {% if event.course_id %}
+                            <a
+                                href="{{ url_for(
+                                    'student.course',
+                                    course_id=event.course_id
+                                ) }}"
+                                class="course-link"
+                            >
+                                View Course →
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                <div style="font-size: 42px;">📅</div>
+                <h3>No upcoming classes</h3>
+                <p>
+                    Your enrolled batch schedule will appear here
+                    when it is available.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- PREVIOUS -->
+    <section class="section">
+
+        <h2 class="section-title">
+            🗓 Previous Classes
+        </h2>
+
+        {% if previous_events %}
+
+            <div class="events">
+
+                {% for event in previous_events %}
+
+                    <div class="event">
+
+                        <div class="event-top">
+
+                            <div>
+                                <div class="course">
+                                    {{ event.course_name }}
+                                </div>
+
+                                {% if event.batch_name %}
+                                    <div class="batch">
+                                        Batch: {{ event.batch_name }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <span class="status">
+                                {{ event.status or "completed" }}
+                            </span>
+
+                        </div>
+
+                        <div class="details">
+
+                            {% if event.start_date %}
+                                <div class="detail">
+                                    📅
+                                    {{ event.start_date }}
+                                    {% if event.end_date %}
+                                        – {{ event.end_date }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if event.start_time %}
+                                <div class="detail">
+                                    🕐
+                                    {{ event.start_time }}
+                                    {% if event.end_time %}
+                                        – {{ event.end_time }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if event.mode %}
+                                <div class="detail">
+                                    💻
+                                    {{ event.mode|capitalize }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                No previous batch schedules available.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+</body>
+</html>

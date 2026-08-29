@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Buy Course - CIIT Portal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .payment-page {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+        }
+
+        .payment-card,
+        .summary-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+        }
+
+        .course-image {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .course-placeholder {
+            height: 230px;
+            border-radius: 14px;
+            background: linear-gradient(
+                135deg,
+                #dbeafe,
+                #eff6ff
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            margin-bottom: 25px;
+        }
+
+        .course-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .course-description {
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .course-meta {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            color: #475569;
+            margin-bottom: 25px;
+        }
+
+        .chapters-title {
+            font-size: 22px;
+            margin: 30px 0 15px;
+            color: #0f172a;
+        }
+
+        .chapter {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+        }
+
+        .chapter-name {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .chapter-description {
+            margin-top: 5px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 25px;
+            color: #0f172a;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+        }
+
+        .summary-row.total {
+            border-bottom: none;
+            margin-top: 10px;
+            font-size: 25px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .price {
+            color: #2563eb;
+        }
+
+        .pay-button {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 25px;
+            background: #2563eb;
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pay-button:hover {
+            background: #1d4ed8;
+        }
+
+        .secure-note {
+            text-align: center;
+            margin-top: 15px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 800px) {
+            .payment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="payment-page">
+
+    <a href="{{ url_for('student.course', course_id=course.id) }}"
+       class="back-link">
+        ← Back to Course
+    </a>
+
+    <div class="payment-grid">
+
+        <!-- COURSE DETAILS -->
+        <div class="payment-card">
+
+            {% if course.image_url %}
+                <img
+                    src="{{ course.image_url }}"
+                    alt="{{ course.name }}"
+                    class="course-image"
+                >
+            {% else %}
+                <div class="course-placeholder">
+                    📚
+                </div>
+            {% endif %}
+
+            <div class="course-title">
+                {{ course.name }}
+            </div>
+
+            <div class="course-description">
+                {{ course.description or course.short_description or
+                   "Learn this course and build your skills." }}
+            </div>
+
+            <div class="course-meta">
+
+                {% if course.duration %}
+                    <span>⏱ {{ course.duration }}</span>
+                {% endif %}
+
+                {% if course.level %}
+                    <span>🎯 {{ course.level }}</span>
+                {% endif %}
+
+            </div>
+
+            <!-- CHAPTERS -->
+            <h2 class="chapters-title">
+                📚 Course Chapters
+            </h2>
+
+            {% if subjects %}
+
+                {% for subject in subjects %}
+
+                    <div class="chapter">
+
+                        <div class="chapter-name">
+                            {{ loop.index }}.
+                            {{ subject.name }}
+                        </div>
+
+                        {% if subject.description %}
+                            <div class="chapter-description">
+                                {{ subject.description }}
+                            </div>
+                        {% endif %}
+
+                        {% if subject.lesson_count is defined %}
+                            <div class="chapter-description">
+                                {{ subject.lesson_count }} lessons
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="chapter">
+                    <div class="chapter-description">
+                        Chapters will be available soon.
+                    </div>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PAYMENT SUMMARY -->
+        <div class="summary-card">
+
+            <div class="summary-title">
+                Course Purchase
+            </div>
+
+            <div class="summary-row">
+                <span>Course</span>
+                <strong>{{ course.name }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Duration</span>
+                <strong>
+                    {{ course.duration or "—" }}
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Level</span>
+                <strong>
+                    {{ course.level or "—" }}
+                </strong>
+            </div>
+
+            <div class="summary-row total">
+                <span>Total</span>
+
+                <span class="price">
+                    ₹{{ "%.2f"|format(amount|float) }}
+                </span>
+            </div>
+
+            <!-- IMPORTANT:
+                 This currently starts the purchase process.
+                 It does NOT directly enroll the student.
+            -->
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'student.buy_course',
+                    course_id=course.id
+                ) }}"
+            >
+
+                <button
+                    type="submit"
+                    class="pay-button"
+                >
+                    💳 Proceed to Payment
+                </button>
+
+            </form>
+
+            <div class="secure-note">
+                🔒 Your enrollment will be activated only
+                after successful payment.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
